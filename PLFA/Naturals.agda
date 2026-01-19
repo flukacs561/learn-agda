@@ -40,7 +40,8 @@ _ =
     5
   ∎
 
--- And with the usual notation for naturals. (This is where the pragma from earlier comes into the picture.)
+-- And with the usual notation for naturals. 
+-- (This is where the pragma from earlier comes into the picture.)
 _ : 2 + 3 ≡ 5
 _ = begin 2 + 3
     ≡⟨⟩ suc (1 + 3)

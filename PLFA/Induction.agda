@@ -9,9 +9,10 @@ open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _∸_; _^_)
 
 -- Associativity
 +-assoc : ∀ (m n p : ℕ) → (m + n) + p ≡ m + (n + p)
-+-assoc zero n p = begin (zero + n) + p
-                   ≡⟨⟩ n + p
-                   ≡⟨⟩ zero + (n + p) ∎
++-assoc zero n p = refl
+--+-assoc zero n p = begin (zero + n) + p
+--                   ≡⟨⟩ n + p
+--                   ≡⟨⟩ zero + (n + p) ∎
 +-assoc (suc m) n p = begin (suc m + n) + p
                       ≡⟨⟩ suc (m + n) + p
                       ≡⟨⟩ suc ((m + n) + p)
@@ -50,31 +51,44 @@ open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _∸_; _^_)
                       ≡⟨ sym (+-assoc (m + n) p q) ⟩ ((m + n) + p) + q
                       ≡⟨ cong (_+ q) (+-assoc m n p) ⟩ (m + (n + p)) + q ∎
 
--- The same proogs, now using rewrite
+-- The same proofs, now using rewrite
+-- `rewrite`: first simplify both sides of the equation:
+-- (suc m + n) + p = (suc (m + n)) + p = suc ((m + n) + p)
+-- suc m + (n + p) = suc (m + (n + p)
+-- the inductive step appears as the argument of `suc`
+-- hence we can `rewrite`
 +-assoc' : ∀ (m n p : ℕ) → (m + n) + p ≡ m + (n + p)
 +-assoc' zero n p = refl
 +-assoc' (suc m) n p rewrite +-assoc' m n p = refl
 
+-- lhs: suc m + zero = suc (m + zero)
+-- rhs: suc m
 +-identity' : ∀ (m : ℕ) → m + zero ≡ m
 +-identity' zero = refl
 +-identity' (suc m) rewrite +-identity' m = refl
 
+-- lhs: suc m + suc n = suc (m + suc n)
+-- rhs: suc (suc m + n) = suc (suc (m + n))
 +-suc' : ∀ (m n : ℕ) → m + suc n ≡ suc (m + n)
 +-suc' zero n = refl
 +-suc' (suc m) n rewrite +-suc' m n = refl
 
+-- lhs: m + suc n -> suc (m + n)
 +-comm' : ∀ (m n : ℕ) → m + n ≡ n + m
 +-comm' m zero rewrite +-identity' m = refl
 +-comm' m (suc n) rewrite +-suc' m n | +-comm' m n = refl
 
 -- Exercise `+-swap`
 +-swap : ∀ (m n p : ℕ) → m + (n + p) ≡ n + (m + p)
-+-swap m n p rewrite sym (+-assoc' m n p) | +-comm' m n | +-assoc' n m  p = refl
++-swap m n p rewrite sym (+-assoc m n p) | cong (_+ p) (+-comm m n) | +-assoc n m p = refl
 
 -- Exercise `*-distrib-+`
 *-distrib-+ : ∀ (m n p : ℕ) → (m + n) * p ≡ (m * p) + (n * p)
 *-distrib-+ zero n p = refl
-*-distrib-+ (suc m) n p rewrite *-distrib-+ m n p | sym (+-assoc' p (m * p) (n * p)) = refl
+-- (suc m + n) * p = (suc (m + n)) * p = p + ((m + n) * p)
+-- -> p + ((m * p) + (n * p))
+*-distrib-+ (suc m) n p rewrite cong (p +_) (*-distrib-+ m n p) | sym (+-assoc p (m * p) (n * p)) = refl
+
 
 -- Also without rewrite
 -- *-distrib-+ (suc m) n p = begin (suc m + n) * p
@@ -87,7 +101,7 @@ open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _∸_; _^_)
 --                           ≡⟨⟩
 --                             (suc m * p) + (n * p) ∎
 
--- Exercise `+-comm`
+-- Exercise `*-comm`
 *-suc : ∀ (m n : ℕ) → m + m * n ≡ m * suc n
 *-suc zero n = refl
 *-suc (suc m) n rewrite sym (+-assoc' m n (m * n)) | +-comm' m n | +-assoc' n m (m * n) | *-suc m n = refl
