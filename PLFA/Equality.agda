@@ -62,15 +62,17 @@ open ≡-Reasoning
 trans' : ∀ {A : Set} {x y z : A} → x ≡ y → y ≡ z → x ≡ z
 trans' {A} {x} {y} {z} x≡y y≡z = begin x ≡⟨ x≡y ⟩ y ≡⟨ y≡z ⟩ z ∎
 
--- Let us analyse how `trans` is evaluated.
+-- Let us analyse how `trans'` is evaluated.
 -- 1. `begin` can be safely discarded as it is purely cosmetic: it simply returns its argument.
 -- 1. Since everything associates to the right, we begin with `z ∎`.
 -- 1. Observe that `(trans y≡z refl)` is just the proof that `y≡z`.
 -- 1. From here on it is just trivial subsitution/simplification.
 
+-- x ≡⟨ x≡y ⟩ y≡z  =  trans x≡y y≡z
+
 -- x ≡⟨ x≡y ⟩ (y ≡⟨ y≡z ⟩ (z ∎))
--- x ≡⟨ x≡y ⟩ (y ≡⟨ y≡z ⟩ refl)
--- x ≡⟨ x≡y ⟩ (trans x≡y y≡z)
+-- x ≡⟨ x≡y ⟩ (y ≡⟨ y≡z ⟩ refl) itt refl : z ≡ z
+-- x ≡⟨ x≡y ⟩ (trans y≡z refl)
 -- trans x≡y (trans y≡z refl)
 -- trans x≡y y≡z
 -- x ≡ z
@@ -171,6 +173,7 @@ even-comm m n ev rewrite +-comm m n = ev
 
 -- `rewrite` is just syntactic sugar for the following usage of a `with`-clause.
 even-comm' : ∀ (m n : ℕ) → even (m + n) → even (n + m)
+--                                +-comm m n : m + n ≡ n + m
 even-comm' m n ev with   m + n  | +-comm m n
 ...                  | .(n + m) | refl       = ev
 
@@ -187,7 +190,8 @@ even-comm'' m n = subst even (+-comm m n)
 
 -- Leibniz's definition of equality
 
--- > Identity of the indiscernibles: two objects are equal if and only if they satisfy the same properties.
+-- > Identity of the indiscernibles: two objects are equal if and only if they satisfy 
+-- the same properties.
 
 _≐_ : ∀ {A : Set} (x y : A) → Set₁
 _≐_ {A} x y = ∀ (P : A → Set) → P x → P y
@@ -205,14 +209,15 @@ trans-≐ x≐y y≐z P Px = y≐z P (x≐y P Px)
 -- 1. Take look at `x≐y Q`. This is a function that produces a proof of `Q y` whenever it is given a proof of `Q x`. But we do have such a proof, namely `Qx`.
 
 sym-≐ : ∀ {A : Set} {x y : A} → x ≐ y → y ≐ x
-sym-≐ {A} {x} {y} x≐y P = Qy
+sym-≐ {A} {x} {y} x≐y P = Qₚy
   where
-    Q : A → Set
-    Q z = P z → P x
-    Qx : Q x
-    Qx = refl-≐ P
-    Qy : Q y
-    Qy = x≐y Q Qx
+    -- The P subscript is there to indicate that Q is acutally different for each predicate P.
+    Qₚ : A → Set
+    Qₚ z = P z → P x
+    Qₚx : Qₚ x
+    Qₚx = refl-≐ P
+    Qₚy : Qₚ y
+    Qₚy = x≐y Qₚ Qₚx
 
 -- Next we show that Martin-Löf equality is equivalent to Leibniz equality.
 
@@ -220,6 +225,11 @@ sym-≐ {A} {x} {y} x≐y P = Qy
 ≡-implies-≐ x≡y P = subst P x≡y
 
 ≐-implies-≡ : ∀ {A : Set} {x y : A} → x ≐ y → x ≡ y
+-- x≐y : (P : A → Set) → P x → P y
+-- (x ≡_) : (y : A) → x ≡ y
+-- x≐y (x ≡_) : x ≡ x → x ≡ y
+-- (x ≡_) is a predicate, and x≐y means that whichever predicate x satisfies, y also satisfies.
+-- But x satisfies x ≡ x by reflexivity
 ≐-implies-≡ {A} {x} {y} x≐y = x≐y (x ≡_) refl
 
 -- Universe Polymorphism
@@ -239,3 +249,17 @@ _≐'_ {ℓ} {A} x y = ∀ (P : A → Set ℓ) → P y → P y
 
 _∘_ : ∀ {ℓ : Level} {A B C : Set ℓ} → (A → B) → (B → C) → (A → C)
 (f ∘ g) c = g (f c)
+
+-- It seems that it is quite subtle to see how something like Russel's paradox
+-- can come up in type theory/Agda...
+
+-- R : Set → Set
+-- R X = ¬ (X X)
+-- And evaluating R R should not do, because R : Set → Set, and not Set...
+-- Even though in this case Set → Set : Set would hold.
+
+-- In general
+-- A : Set ℓ₁
+-- B : Set ℓ₂
+-- ----------------
+-- A → B : Set (ℓ₁ ⊔ ℓ₂)
