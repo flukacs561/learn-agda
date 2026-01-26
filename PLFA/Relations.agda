@@ -6,7 +6,7 @@ open Eq using (_≡_; refl; cong)
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
 open import Data.Nat.Properties using (+-comm; +-identityʳ; *-comm)
 
-open import PLFA.Bin
+open import PLFA.Bin using (Bin; ⟨⟩; _O; _I; inc; to; from)
 
 -- Defining relations
 data _≤_ : ℕ → ℕ → Set where
