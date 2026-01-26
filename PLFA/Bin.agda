@@ -139,3 +139,10 @@ can-from-id (b I) (one-is-can (b I) (app-one b one-b)) = begin to (from (b I))
   ≡⟨ cong (λ x → inc ((to x) O)) (Eq.sym (inc-is-suc (dec b one-b))) ⟩ inc ((to (from (inc (dec b one-b)))) O)
   ≡⟨ cong (λ x → inc ((to (from x)) O)) (inc-dec-is-id b one-b) ⟩ inc ((to (from b)) O)
   ≡⟨ cong (λ x → inc (x O)) (can-from-id b (one-is-can b one-b)) ⟩ inc (b O) ∎
+
+from∘to : ∀ (n : ℕ) → from (to n) ≡ n
+from∘to zero = refl
+from∘to (suc n) = begin from (to (suc n))
+  ≡⟨⟩ from (inc (to n))
+  ≡⟨ inc-is-suc (to n) ⟩ suc (from (to n))
+  ≡⟨ cong suc (from∘to n) ⟩ suc n ∎
