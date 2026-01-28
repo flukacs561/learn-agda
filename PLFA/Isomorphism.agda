@@ -80,7 +80,7 @@ const b a = b
     to∘from = from∘to A≃B
   }
 
-idempotent-id : ∀ {A : Set} → (id ∘ id) ≡ id
+idempotent-id : ∀ {A : Set} → (id {A} ∘ id {A}) ≡ id {A}
 idempotent-id = refl
 
 import Relation.Binary.PropositionalEquality as Eq
